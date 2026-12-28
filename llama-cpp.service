@@ -1,0 +1,25 @@
+[Unit]
+Description=llama-server (Gemma3 1B Q4_K_M, all layers on Tegra GPU)
+# network.target, not network-online: the server only binds locally, and
+# network-online.target stalls boot ~2 min when no cable is plugged in.
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/build/llama5050gpu.cpp/build/bin
+# Loopback only: the server has no authentication. Reach it from another host
+# through an SSH tunnel: ssh -L 8080:127.0.0.1:8080 <user>@<board-ip>
+# Change to 0.0.0.0 only if the network is trusted.
+ExecStart=/opt/build/llama5050gpu.cpp/build/bin/llama-server \
+    -m /opt/models/gemma3-1b-it-Q4_K_M.gguf \
+    --n-gpu-layers 99 \
+    --ctx-size 4096 \
+    --host 127.0.0.1 --port 8080
+Environment=LD_LIBRARY_PATH=/usr/local/cuda/lib64
+Environment=PATH=/usr/local/cuda/bin:/usr/bin:/bin
+Restart=on-failure
+RestartSec=10
+Nice=5
+
+[Install]
+WantedBy=multi-user.target

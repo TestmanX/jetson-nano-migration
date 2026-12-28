@@ -1,0 +1,13 @@
+[Unit]
+Description=Jetson Nano fan controller (hysteresis PWM)
+After=local-fs.target
+
+[Service]
+Type=simple
+ExecStart=/usr/local/sbin/jetfan.sh
+Restart=always
+RestartSec=10
+Nice=19
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,16 @@
+[Unit]
+Description=Jetson Nano 18.04 -> 22.04 resumable migration
+After=network-online.target
+Wants=network-online.target
+ConditionPathExists=!/var/lib/jetson-migrate/COMPLETE
+
+[Service]
+Type=oneshot
+TimeoutStartSec=infinity
+RemainAfterExit=yes
+ExecStart=/opt/jetson-migrate/run.sh
+StandardOutput=journal+console
+StandardError=journal+console
+
+[Install]
+WantedBy=multi-user.target
